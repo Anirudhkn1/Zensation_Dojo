@@ -102,9 +102,8 @@
 .path .is-last{background:var(--vermilion);border-color:var(--vermilion-d)}
 .path .is-last b{color:#fff4dc}.path .is-last small{color:#ffe3c2}
 
-/* chapter rail + credit */
-.about__rail,.about__credit{display:none}
-.about__credit{margin:0}
+/* chapter rail */
+.about__rail{display:none}
 
 /* hidden-until-animated parts (only when Motion is running) */
 .about--stacked.about--js [data-in],
@@ -152,8 +151,6 @@
   .about__rail button{display:grid;place-items:center;width:30px;height:30px;padding:0;cursor:pointer;background:#f6edd2;color:var(--ink2);border:1.5px solid rgba(42,34,28,.8);border-radius:2px;font:800 15px/1 var(--serif);transition:background .3s,color .3s,transform .3s,box-shadow .3s}
   .about__rail button:hover{background:var(--paper2);transform:translateY(-2px)}
   .about__rail button[aria-current="true"]{background:var(--vermilion);color:#fff4dc;border-color:var(--vermilion-d);transform:rotate(-4deg) scale(1.22);box-shadow:0 4px 8px rgba(120,20,30,.4)}
-  .about--pinned .about__credit{display:block;position:absolute;left:0;right:0;bottom:clamp(14px,2.4vh,22px);text-align:center;font:600 12.5px/1 var(--serif);letter-spacing:.14em;color:#6b4a2a}
-  .about--pinned .about__credit em{font:italic 600 14px var(--italic);letter-spacing:.04em}
 
   /* wash of colour that changes from scene to scene */
   .about--pinned .about__wash{background-blend-mode:normal}
