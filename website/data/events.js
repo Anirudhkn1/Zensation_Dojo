@@ -12,7 +12,7 @@
 window.ZD_EVENTS = [
   {
     slug: 'toyota-matsuri-bellandur',
-    title: 'Toyota Matsuri — Bellandur',
+    title: 'Toyota-Matsuri Bellandur',
     tag: 'Grand Finale',
     kanji: '祭',
     place: 'Bellandur SOCIAL, Bengaluru',
@@ -50,7 +50,7 @@ window.ZD_EVENTS = [
   },
   {
     slug: 'toyota-japan-matsuri',
-    title: 'Toyota Matsuri',
+    title: 'Toyota-Matsuri Koramangala',
     tag: 'BLR Edition',
     kanji: '祭',
     place: 'Koramangala SOCIAL, Bengaluru',
