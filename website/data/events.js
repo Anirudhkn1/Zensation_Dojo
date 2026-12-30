@@ -11,6 +11,44 @@
  */
 window.ZD_EVENTS = [
   {
+    slug: 'toyota-matsuri-bellandur',
+    title: 'Toyota Japan Matsuri — Bellandur',
+    tag: 'Grand Finale',
+    kanji: '祭',
+    place: 'Bellandur SOCIAL, Bengaluru',
+    date: '4 & 5 December 2026',
+    cover: 'assets/events/toyota-matsuri-bellandur/crew-t.webp',
+    coverPos: '50% 50%',
+    summary: 'Toyota Matsuri Nights — where Japan came alive at Bellandur SOCIAL.',
+    story: [
+      'Toyota Matsuri Nights reached a special highlight at Bellandur SOCIAL on 4 and 5 December 2026. As the grand finale of the celebrations, it brought together traditional Japanese culture, games, art, workshops, food and music for an immersive cultural experience.',
+      'Zensation Dojo was a significant part of it, bringing the traditional side of Japan closer to visitors through interactive games and cultural activities.',
+      'Staying true to our philosophy, “Where Every Game Reveals a Piece of Japan”, we focused on making Japanese culture something to actively experience rather than simply observe. Visitors explored Daruma Otoshi, Kokkuri-san, Jūroku Musashi, Ohajiki and Kendama — each a glimpse into a different side of Japanese recreation, and an invitation for all ages to take part, discover and learn.',
+      'The experience went beyond games: Omamori Tsukuri (traditional charm-making), Suminagashi (ink marbling) and Kintsugi-inspired art added creative and cultural dimensions to the celebrations.',
+      'For us, the event was about more than setting up games. It was about meaningful interactions, sharing the stories behind Japanese traditions and making cultural learning approachable, enjoyable and memorable. Watching visitors try unfamiliar games, discover new traditions and connect over them was exactly what the Dojo hopes to achieve.',
+      'With Toyota bringing the Matsuri spirit to life through lights, music, Japanese-inspired food and entertainment, Bellandur became a wonderful meeting point of Japanese tradition and Bengaluru’s diverse community.',
+      'A celebration of culture, curiosity and connection — because sometimes the best way to discover a country is to play your way into its traditions! We were proud to help bring another little piece of Japan to Bengaluru.'
+    ],
+    facts: [
+      ['Venue', 'Bellandur SOCIAL'],
+      ['Format', 'Two-day Japan festival, grand finale'],
+      ['Games', 'Daruma Otoshi, Kokkuri-san, Jūroku Musashi, Ohajiki, Kendama'],
+      ['Crafts', 'Omamori Tsukuri, Suminagashi, Kintsugi-inspired art']
+    ],
+    related: [{ slug: 'toyota-japan-matsuri', label: 'Also at the Matsuri — Koramangala' }],
+    photos: [
+      { src: 'assets/events/toyota-matsuri-bellandur/crew.webp', thumb: 'assets/events/toyota-matsuri-bellandur/crew-t.webp', w: 1600, h: 900, title: 'The finale crew', note: 'The team around the game table, with a Rengoku cosplay and the bamboo lit up behind.' },
+      { src: 'assets/events/toyota-matsuri-bellandur/explaining.webp', thumb: 'assets/events/toyota-matsuri-bellandur/explaining-t.webp', w: 900, h: 1600, title: 'How to play', note: 'Walking the table through a game under the glass dome.' },
+      { src: 'assets/events/toyota-matsuri-bellandur/juroku-musashi.webp', thumb: 'assets/events/toyota-matsuri-bellandur/juroku-musashi-t.webp', w: 1204, h: 1094, title: 'Jūroku Musashi', note: 'The board mid-game, with kendama and Bozu Mekuri cards alongside.' },
+      { src: 'assets/events/toyota-matsuri-bellandur/origami.webp', thumb: 'assets/events/toyota-matsuri-bellandur/origami-t.webp', w: 1600, h: 900, title: 'Paper and charms', note: 'An origami crane, frogs, two paper wrestlers in their ring and a handmade omamori.' },
+      { src: 'assets/events/toyota-matsuri-bellandur/paper-sumo.webp', thumb: 'assets/events/toyota-matsuri-bellandur/paper-sumo-t.webp', w: 900, h: 1600, title: 'Paper sumo', note: 'Two rings, folded wrestlers and many hands.' },
+      { src: 'assets/events/toyota-matsuri-bellandur/sumo-bout.webp', thumb: 'assets/events/toyota-matsuri-bellandur/sumo-bout-t.webp', w: 900, h: 1600, title: 'The bout', note: 'Tapping the board to send the paper wrestlers into each other.' },
+      { src: 'assets/events/toyota-matsuri-bellandur/dusk-table.webp', thumb: 'assets/events/toyota-matsuri-bellandur/dusk-table-t.webp', w: 900, h: 1600, title: 'Folding at dusk', note: 'Paper squares out and folding under way as the lights came on.' },
+      { src: 'assets/events/toyota-matsuri-bellandur/anime-prints.webp', thumb: 'assets/events/toyota-matsuri-bellandur/anime-prints-t.webp', w: 900, h: 1600, title: 'Prints and posters', note: 'Anime art laid out, with the folding table beyond.' },
+      { src: 'assets/events/toyota-matsuri-bellandur/under-the-dome.webp', thumb: 'assets/events/toyota-matsuri-bellandur/under-the-dome-t.webp', w: 900, h: 1600, title: 'Under the dome', note: 'Our corner of the rooftop in the daylight.' }
+    ]
+  },
+  {
     slug: 'toyota-japan-matsuri',
     title: 'Toyota Japan Matsuri',
     tag: 'BLR Edition',
@@ -34,6 +72,7 @@ window.ZD_EVENTS = [
       ['Format', 'Two-day Japan festival'],
       ['Our table', 'Japanese games, kendama, origami, omamori']
     ],
+    related: [{ slug: 'toyota-matsuri-bellandur', label: 'The grand finale — Bellandur' }],
     photos: [
       { src: 'assets/events/toyota-japan-matsuri/crew.webp',          thumb: 'assets/events/toyota-japan-matsuri/crew-t.webp',          w: 1600, h: 900,  title: 'The matsuri crew',     note: 'Everyone around the game table, under the lanterns and the festival banner.' },
       { src: 'assets/events/toyota-japan-matsuri/game-table.webp',    thumb: 'assets/events/toyota-japan-matsuri/game-table-t.webp',    w: 900,  h: 1600, title: 'The game table',       note: 'A match under way, with Bozu Mekuri sets stacked alongside.' },
