@@ -104,8 +104,9 @@ body.intro-on .scroll{opacity:0;pointer-events:none}
 
 /* ───────── hero ───────── */
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#0e1522;color:var(--cream);text-align:center}
-.hero__stage{position:absolute;inset:0;overflow:hidden;background:#14123a}
-.hero__scrim{position:absolute;left:0;right:0;bottom:0;height:44%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(14,12,34,0) 0,rgba(14,12,34,.55) 62%,rgba(14,12,34,.82));transition:opacity 1s ease .2s}
+.hero__stage{position:absolute;inset:0;overflow:hidden;background:#0b1030 url("../assets/scenes/hero-wide.webp") 50% 50%/cover no-repeat}
+@media (max-aspect-ratio:17/20){.hero__stage{background-image:url("../assets/scenes/hero-tall.webp")}}
+.hero__scrim{position:absolute;left:0;right:0;bottom:0;height:44%;z-index:2;pointer-events:none;background:radial-gradient(ellipse 34% 62% at 50% 66%,rgba(9,9,30,.72),rgba(9,9,30,.42) 55%,transparent),linear-gradient(180deg,rgba(14,12,34,0) 40%,rgba(14,12,34,.5));transition:opacity 1s ease .2s}
 .hero__content{position:absolute;left:0;right:0;bottom:clamp(22px,5.5svh,52px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.2svh,20px);padding:0 16px;transition:opacity 1s ease .25s,transform 1s cubic-bezier(.2,.8,.2,1) .25s}
 body.intro-on .hero__content,body.intro-on .hero__scrim,body.intro-on .hero__down{opacity:0;transform:translateY(18px);pointer-events:none}
 .hero__tag{position:relative;z-index:2;margin:0;font:italic 500 clamp(19px,3.2vw,28px)/1.35 var(--italic);letter-spacing:.04em;color:var(--cream);text-shadow:0 2px 12px rgba(0,0,0,.6);max-width:30ch}
@@ -146,9 +147,8 @@ body.intro-on .hero__content,body.intro-on .hero__scrim,body.intro-on .hero__dow
 .card h3 small{display:block;margin-top:4px;font:italic 500 17px var(--italic);color:var(--red-deep);letter-spacing:.04em}
 .card p{margin:8px auto 0;max-width:30ch;font-size:15.5px;color:#4a3a2c}
 
-/* ───────── WHAT WE DO — the dojo interior ─────────
-   Colour script: amber key light (#ffd27a) against plum shadow (#2a1530), sakura pink as the one cool accent.
-   Grade stack, bottom → top: world · bloom (screen) · plum/amber grade (soft-light) · legibility scrim · vignette · grain. */
+/* ───────── WHAT WE DO — the dojo hall in late sun ─────────
+   Stack, bottom → top: rendered hall + live WebGL layer (js/dojo.js) · sunlit dust · legibility scrim · vignette · grain. */
 .dojo{--gold-hi:#f6d98a;--cream-hi:#fff3d6;--plum:#1a0a14;min-height:100svh;background:var(--plum);color:var(--cream-hi);isolation:isolate}
 .dojo::before{z-index:4}
 .dojo::after{content:'';position:absolute;left:0;right:0;bottom:0;height:130px;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(26,10,20,0),var(--plum))}
@@ -157,39 +157,12 @@ body.intro-on .hero__content,body.intro-on .hero__scrim,body.intro-on .hero__dow
 .dojo .cards{gap:clamp(70px,9svh,96px)}
 .dojo__stage{position:absolute;inset:0;z-index:0;clip-path:inset(0)}
 .dojo__cam{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;background:var(--plum)}
-.dojo__world,.dojo__bloom,.dojo__grade,.dojo__scrim,.dojo__vig,.dojo__grain{position:absolute;inset:0}
-.dojo__world{transform-origin:50% 43.5%;will-change:transform}
-.dojo__world svg{display:block;width:100%;height:100%}
-.dojo__bloom{pointer-events:none;mix-blend-mode:screen;opacity:.9;
-  background:
-    radial-gradient(ellipse 28% 24% at 50% 46%,rgba(255,214,130,.55),transparent 70%),
-    radial-gradient(ellipse 22% 40% at 4% 42%,rgba(255,170,80,.4),transparent 70%),
-    radial-gradient(ellipse 30% 22% at 62% 78%,rgba(255,196,110,.28),transparent 70%)}
-.dojo__grade{pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(180deg,rgba(255,176,84,.6) 0,rgba(244,128,108,.34) 48%,rgba(128,56,150,.32) 100%)}
+.dojo__world,.dojo__scrim,.dojo__vig,.dojo__grain{position:absolute;inset:0}
+.dojo__world{background:url("../assets/scenes/dojo-wide.webp") 50% 50%/cover no-repeat}
+@media (max-aspect-ratio:17/20){.dojo__world{background-image:url("../assets/scenes/dojo-tall.webp")}}
 .dojo__scrim{pointer-events:none;background:linear-gradient(180deg,rgba(26,10,20,.34) 0,rgba(26,10,20,.04) 22%,rgba(26,10,20,.06) 60%,rgba(26,10,20,.34) 100%)}
 .dojo__vig{pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 45%,transparent 52%,rgba(18,6,22,.55) 100%)}
 .dojo__grain{pointer-events:none;mix-blend-mode:overlay;opacity:.16;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='220' height='220' filter='url(%23g)'/></svg>")}
-
-/* motion — transform and opacity only; everything pauses when the section is off screen */
-.dojo__world *{animation-play-state:paused}
-.dojo.is-live .dojo__world *{animation-play-state:running}
-.dojo .sun{opacity:0;transition:opacity 1.6s ease-out}
-.dojo.is-lit .sun{opacity:1}
-.dojo .beam{animation:beam 8s ease-in-out infinite alternate}
-@keyframes beam{from{opacity:.55}to{opacity:1}}
-.dojo .lamp{animation:flicker 3.1s steps(1,end) infinite}
-@keyframes flicker{0%{opacity:1}18%{opacity:.86}27%{opacity:.97}46%{opacity:.82}58%{opacity:1}79%{opacity:.9}100%{opacity:1}}
-.dojo .lantern{animation:lsway 5.2s ease-in-out infinite alternate}
-@keyframes lsway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
-.dojo .mote{animation:mote 12s linear infinite;opacity:0}
-@keyframes mote{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}80%{opacity:.6}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
-.dojo .petal{animation:petal 20s linear infinite;transform:translate(var(--sx),-40px);opacity:0}
-.dojo .petal--near{transform-box:fill-box}
-@keyframes petal{
-  0%{transform:translate(var(--sx),-40px) rotate(0);opacity:0}
-  8%{opacity:.95}
-  90%{opacity:.9}
-  100%{transform:translate(calc(var(--sx) + var(--dx)),1120px) rotate(var(--r));opacity:0}}
 
 /* type on a dark lacquer plaque — always on a solid, high-contrast surface */
 .dojo .sec-head{max-width:640px;padding:26px 26px 30px;
@@ -319,7 +292,4 @@ body.intro-on .hero__content,body.intro-on .hero__scrim,body.intro-on .hero__dow
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}
   .reveal{opacity:1;transform:none}
-  .petals{display:none}
-  .dojo .sun{opacity:1}
-  .dojo__world *{animation:none!important}
 }
