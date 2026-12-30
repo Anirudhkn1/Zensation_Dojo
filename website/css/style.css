@@ -314,8 +314,8 @@ body.intro-on .hero__content,body.intro-on .hero__scrim,body.intro-on .hero__dow
 @media (min-width:900px){
   body{font-size:18px}
   .cards{grid-template-columns:repeat(3,1fr);gap:40px}
-  .events{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,340px));justify-content:center;overflow:visible;padding:6px 0 0;margin:0 auto;max-width:1180px;gap:30px}
-  .event{flex:none;width:auto}
+  .events{display:flex;flex-wrap:wrap;justify-content:center;overflow:visible;padding:6px 0 0;margin:0 auto;max-width:1180px;gap:30px}
+  .event{flex:0 0 340px}
   .scroll{left:22px;top:calc(20px + env(safe-area-inset-top))}
   .scroll{width:176px}.scroll.open{width:320px}
 }
