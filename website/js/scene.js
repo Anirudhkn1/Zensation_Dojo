@@ -14,7 +14,7 @@
 precision highp float;
 varying vec2 v;
 uniform sampler2D uC,uG,uZ,uM,uK;
-uniform vec2 uCover,uVP,uPan; uniform float uAsp,uT,uDolly,uWind,uMix,uFlick,uAlpha,uStars,uExp,uN; uniform vec4 uHaze,uRays;
+uniform vec2 uCover,uCtr,uVP,uPan; uniform float uDir,uAsp,uT,uDolly,uWind,uMix,uFlick,uAlpha,uStars,uExp,uN; uniform vec4 uHaze,uRays;
 uniform vec3 uL[${MAXL}]; uniform vec3 uS[3];
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -23,10 +23,10 @@ vec2 at(vec2 p,float d){return uVP+(p-uVP)/(1.+uDolly*d)-uPan*(d-.12);}
 void main(){
   float A=1.;
   if(uAlpha<1.){                                   // scene change: a soft, ragged front carried across by the wind
-    float e=v.x+(fbm(v*vec2(3.,5.)+uT*.3)-.47)*.55, g=uAlpha*1.8-.4; A=1.-smoothstep(g-.13,g+.13,e);
+    float e=(uDir>0.?v.x:1.-v.x)+(fbm(v*vec2(3.,5.)+uT*.3)-.47)*.55, g=uAlpha*1.8-.4; A=1.-smoothstep(g-.13,g+.13,e);
     if(A<.004){ gl_FragColor=vec4(0.); return; }
   }
-  vec2 p=(v-.5)*uCover+.5;
+  vec2 p=(v-.5)*uCover+uCtr;
   // walk-in: march from the lens into the depth map and stop at the first surface, so near things cleanly cover far ones
   float d1=1.,z1=0.,d0=1.,z0=1.; vec2 s=p;
   for(int i=0;i<22;i++){
@@ -41,16 +41,17 @@ void main(){
     vec3 L=uL[i]; if(L.z<=0.) continue;
     vec2 q=(s-L.xy)*vec2(uAsp,1.)/L.z;
     if(q.y>0.&&q.y<1.3&&abs(q.x)<.6){
-      float ph=float(i)*1.7, a=(.030*sin(uT*1.25+ph)+.014*sin(uT*2.1+ph*2.3))*(1.+uWind*2.2)+uWind*.03;
+      float ph=float(i)*1.7, a=(.030*sin(uT*1.25+ph)+.014*sin(uT*2.1+ph*2.3))*(1.+min(abs(uWind),1.)*1.3)+uWind*.03; a=clamp(a,-.10,.10);
       s.x-=a*q.y*(1.-smoothstep(.32,.56,abs(q.x)))*(1.-smoothstep(1.05,1.28,q.y))*L.z/uAsp;
     }
   }
   // boughs breathe in slow gusts, blossoms flutter; the lake ripples, finer toward the far shore
   vec2 k=texture2D(uK,s).rg;
   if(k.g>.02){
-    vec2 q=s*vec2(uAsp,1.); float g=.45+uWind*1.5;
+    vec2 q=s*vec2(uAsp,1.); float g=.45+min(abs(uWind),1.3)*1.2;
     vec2 o=vec2(n(q*2.6+vec2(uT*.34,0.))-.5,n(q*2.6+vec2(9.,uT*.29))-.5)*.011+vec2(n(q*46.+uT*1.7)-.5,n(q*46.-uT*1.5+5.)-.5)*.0017;
-    s+=o*g*k.g/vec2(uAsp,1.);
+    o.x+=uWind*.005*n(q*3.+vec2(uT*1.6*sign(uWind),0.));           // the whole bough leans with a gust
+    vec2 r=s+o*g*k.g/vec2(uAsp,1.); s=mix(s,r,smoothstep(.1,1.,texture2D(uK,r).g));   // leaves only ever borrow from leaves
   }
   if(k.r>.02){
     float y=max(s.y-uVP.y,.004), w=.3+y*2.2; vec2 q=vec2((s.x-uVP.x)*uAsp/(y+.10)*3.,7.5/(y+.07));
@@ -92,7 +93,7 @@ void main(){
   }
   gl_FragColor=vec4(c*uExp*A,A);
 }`;
-  const UNI = ['uC', 'uG', 'uZ', 'uM', 'uK', 'uCover', 'uVP', 'uPan', 'uAsp', 'uT', 'uDolly', 'uWind', 'uMix', 'uFlick', 'uAlpha', 'uStars', 'uExp', 'uN', 'uHaze', 'uRays', 'uL', 'uS'];
+  const UNI = ['uC', 'uG', 'uZ', 'uM', 'uK', 'uCover', 'uCtr', 'uDir', 'uVP', 'uPan', 'uAsp', 'uT', 'uDolly', 'uWind', 'uMix', 'uFlick', 'uAlpha', 'uStars', 'uExp', 'uN', 'uHaze', 'uRays', 'uL', 'uS'];
   const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = no; i.src = src; });
 
   /* ───────── low level view ───────── */
@@ -133,7 +134,9 @@ void main(){
       draw(hd, q) {
         if (lost) return; const S = hd.S, a = S.aspect, r = W / H, k = S.zoom || 0.965, al = q.alpha == null ? 1 : q.alpha;
         hd.tex.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
-        gl.uniform2f(U.uCover, (r > a ? 1 : r / a) * k, (r > a ? a / r : 1) * k); gl.uniform2fv(U.uVP, S.vp); gl.uniform1f(U.uAsp, a); gl.uniform3fv(U.uL, hd.lan); gl.uniform3fv(U.uS, hd.st);
+        const zm = q.zm || 1, cw = (r > a ? 1 : r / a) * k * zm, ch = (r > a ? a / r : 1) * k * zm;                    // zm, cx, cy: which part of the picture the lens frames
+        gl.uniform2f(U.uCover, cw, ch); gl.uniform2f(U.uCtr, clamp(q.cx == null ? 0.5 : q.cx, cw / 2, 1 - cw / 2), clamp(q.cy == null ? 0.5 : q.cy, ch / 2, 1 - ch / 2)); gl.uniform1f(U.uDir, q.dir || 1);
+        gl.uniform2fv(U.uVP, S.vp); gl.uniform1f(U.uAsp, a); gl.uniform3fv(U.uL, hd.lan); gl.uniform3fv(U.uS, hd.st);
         gl.uniform1f(U.uT, q.t); gl.uniform1f(U.uWind, q.wind || 0); gl.uniform1f(U.uDolly, q.dolly || 0); gl.uniform1f(U.uN, Math.round(clamp(8 + (q.dolly || 0) * 45, 8, 21)));   // the deeper the walk-in, the finer the march
         gl.uniform2f(U.uPan, q.px || 0, q.py || 0);
         gl.uniform1f(U.uMix, q.mix == null ? 1 : q.mix); gl.uniform1f(U.uFlick, S.flick == null ? 0.42 : S.flick); gl.uniform1f(U.uStars, S.stars ? 1 : 0); gl.uniform1f(U.uAlpha, al); gl.uniform1f(U.uExp, q.exp == null ? 1 : q.exp);
@@ -162,33 +165,42 @@ void main(){
   }
   function Drift(canvas, o) {
     if (!sprites) bake();
-    const cx = canvas.getContext('2d'), dust = o && o.dust, dens = (o && o.density) || 1; let W = 0, H = 0, P = [];
+    const cx = canvas.getContext('2d'), dust = o && o.dust, dens = (o && o.density) || 1; let W = 0, H = 0, P = [], way = 1;            // way: 1 = the air moves left, −1 = right; it keeps the direction of the last gust
     const born = (first, wind) => {
       const z = Math.pow(Math.random(), 1.8);                            // 0 far … 1 right in front of the lens
       if (dust) return { x: Math.random() * W, y: first ? Math.random() * H : H * (0.4 + Math.random() * 0.6), z, r: 1.4 + z * 5, a: 0, f: Math.random() * 6.28, vf: 0.3 + Math.random() * 0.6, life: first ? Math.random() * 9 : 0, max: 7 + Math.random() * 7 };
-      const side = !first && Math.random() < wind;                       // in a gust they stream in from the side
-      return { x: side ? W + 40 + Math.random() * 160 : Math.random() * (W + 300) - 60, y: first || side ? Math.random() * H : -40 - Math.random() * 120, z, r: 4 + z * 15, vy: 20 + z * 62, sp: sprites[Math.floor(Math.random() * 3) * 3 + (z > 0.82 ? 2 : z > 0.6 ? 1 : 0)],
+      const side = !first && Math.random() < Math.abs(wind);                       // in a gust they stream in from the side
+      return { x: side ? (way > 0 ? W + 40 + Math.random() * 160 : -40 - Math.random() * 160) : Math.random() * (W + 300) - (way > 0 ? 60 : 240), y: first || side ? Math.random() * H : -40 - Math.random() * 120, z, r: 4 + z * 15, vy: 20 + z * 62, sp: sprites[Math.floor(Math.random() * 3) * 3 + (z > 0.82 ? 2 : z > 0.6 ? 1 : 0)],
         a: Math.random() * 6.28, va: (Math.random() - 0.5) * 1.6, f: Math.random() * 6.28, vf: 1.2 + Math.random() * 2, o: z > 0.82 ? 0.5 : 0.62 + z * 0.35 };
     };
     return {
-      flock(n) { for (let i = 0; i < n; i++) { const p = born(true, 1); p.x = W + Math.random() * W * 0.9; p.y = Math.random() * H * 1.1 - 40; p.z = 0.35 + Math.random() * 0.65; p.r = 5 + p.z * 15; p.vy *= 0.6; p.once = true; P.push(p); } },   // one gust's worth, gone when it has passed
+      flock(n, right) {                                                                                                     // one gust's worth, gone when it has passed
+        for (let i = 0; i < n; i++) {
+          const p = born(true, 1); p.y = Math.random() * H * 1.1 - 40; p.z = 0.35 + Math.random() * 0.65; p.r = 5 + p.z * 15; p.vy *= right ? 1.25 : 0.6; p.once = true; if (right) p.v = -60;
+          if (right) { p.x = W * (Math.random() * 1.75 - 1.15); p.wait = Math.random() * 0.8; p.fade = 0; p.ty = H * (0.3 + Math.random() * 0.4); } else p.x = W + Math.random() * W * 0.9;   // to the right: torn off the boughs in view
+          P.push(p);
+        }
+      },
       size(w, h) { const pd = Math.min(window.devicePixelRatio || 1, 1.5); W = w; H = h; canvas.width = Math.round(w * pd); canvas.height = Math.round(h * pd); cx.setTransform(pd, 0, 0, pd, 0, 0);
         const c = Math.round(Math.min(46, 12 + w / 42) * dens); if (!P.length || Math.abs(P.length - c) > 8) P = Array.from({ length: c }, () => born(true, 0)); },
       step(dt, wind) {
-        cx.clearRect(0, 0, W, H);
+        cx.clearRect(0, 0, W, H); if (Math.abs(wind) > 0.05) way = wind > 0 ? 1 : -1;
         for (let i = P.length - 1; i >= 0; i--) {
-          const p = P[i]; p.f += p.vf * dt;
+          const p = P[i]; p.f += p.vf * dt; if (p.wait > 0) { p.wait -= dt; continue; } if (p.fade < 1) p.fade = Math.min(1, p.fade + dt * 4); if (p.ty && wind < -0.7) p.y += (p.ty - p.y) * dt * 0.7;
           if (dust) {
             p.life += dt; if (p.life > p.max) { P[i] = born(false, 0); continue; }
             p.x += (5 + 9 * Math.sin(p.f)) * (0.4 + p.z) * dt; p.y -= (4 + 5 * Math.cos(p.f * 0.7)) * (0.4 + p.z) * dt;
             const lit = 0.35 + 0.65 * Math.max(0, 1 - Math.abs(p.x / W - 0.36) * 1.9);          // brightest where the shafts fall
             cx.globalAlpha = Math.sin(Math.PI * p.life / p.max) * lit * (0.75 - p.z * 0.35); cx.drawImage(mote, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); continue;
           }
-          p.a += p.va * dt * (1 + wind * 2); const vx = (14 + wind * 520 + 16 * Math.sin(p.f * 0.7)) * (0.35 + p.z);
-          p.x -= vx * dt; p.y += p.vy * (0.8 + 0.3 * Math.sin(p.f)) * dt * (1 - 0.35 * Math.min(1, wind));
-          if (p.y > H + 40 || p.x < -80) { if (p.once) { P.splice(i, 1); continue; } P[i] = born(false, wind); continue; }
-          const face = Math.cos(p.f), s = p.r / 30, st = 1 + Math.min(1.1, vx / 700);             // edge-on, then catching the light; streaks a little when blown
-          cx.save(); cx.translate(p.x, p.y); if (st > 1.05) cx.scale(st, 1); cx.rotate(p.a); cx.scale(s, s * (0.18 + 0.82 * Math.abs(face))); cx.globalAlpha = p.o * (0.62 + 0.38 * Math.abs(face)); cx.drawImage(p.sp, -48, -48); cx.restore();
+          p.a += p.va * dt * (1 + Math.abs(wind) * 2); 
+          const air = way * (34 + 13 * Math.sin(p.f * 0.7)) + wind * 520; if (p.v == null) p.v = air;
+          p.v += (air - p.v) * (1 - Math.exp(-dt * (Math.abs(air) > Math.abs(p.v) ? 6 : 1.1 + p.r * 0.05)));           // caught at once, let go slowly: petals coast after a gust, they never stop dead
+          const vx = p.v * (0.35 + p.z);
+          p.x -= vx * dt; p.y += p.vy * (0.8 + 0.3 * Math.sin(p.f)) * dt * (1 - 0.35 * Math.min(1, Math.abs(wind)));
+          if (p.y > H + 40 || p.x < -80 && !(p.once && vx < 0) || p.x > W + 260 && vx < 0) { if (p.once) { P.splice(i, 1); continue; } P[i] = born(false, wind); continue; }
+          const face = Math.cos(p.f), s = p.r / 30, st = 1 + Math.min(1.1, Math.abs(vx) / 700);             // edge-on, then catching the light; streaks a little when blown
+          cx.save(); cx.translate(p.x, p.y); if (st > 1.05) cx.scale(st, 1); cx.rotate(p.a); cx.scale(s, s * (0.18 + 0.82 * Math.abs(face))); cx.globalAlpha = p.o * (p.fade == null ? 1 : p.fade) * (0.62 + 0.38 * Math.abs(face)); cx.drawImage(p.sp, -48, -48); cx.restore();
         }
         cx.globalAlpha = 1;
       }
