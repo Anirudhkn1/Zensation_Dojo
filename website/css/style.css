@@ -214,22 +214,17 @@ body.intro-on .hero__content,body.intro-on .hero__scrim,body.intro-on .hero__dow
 
 /* ───────── PREVIOUS EVENTS — night festival street (matsuri) ─────────
    Blends both ways: the top edge is the dojo's plum (#1a0a14), the bottom edge is the profile's indigo (#17133a),
-   so there is no hard seam. Stack, bottom → top: art · lantern glow (screen) · legibility scrim · vignette · grain. */
+   so there is no hard seam. Stack, bottom → top: rendered street + live WebGL layer (js/fest.js) · petals · legibility scrim · vignette · grain. */
 .fest{--plum:#1a0a14;--indigo:#17133a;--gold-hi:#f6d98a;--cream-hi:#fff3d6;min-height:100svh;background:var(--plum);color:var(--cream-hi);isolation:isolate;
-  padding-top:clamp(70px,8vw,96px);padding-bottom:clamp(50px,6vw,80px)}
+  padding-top:clamp(320px,62svh,640px);padding-bottom:clamp(50px,6vw,80px)}   /* the street is seen on its own first, then the plaque scrolls in */
 .fest::before{display:none}
 .fest > .sec-head,.fest > .events{position:relative;z-index:5}
 .fest__stage{position:absolute;inset:0;z-index:0;clip-path:inset(0);background:linear-gradient(180deg,var(--plum),#1b0f2c 55%,var(--indigo))}
 .fest__cam{position:sticky;top:0;height:100svh;min-height:520px;overflow:hidden}
-.fest__art{position:absolute;inset:0;background:url("../assets/events-festival.webp") 50% 58%/cover no-repeat;filter:saturate(1.08) contrast(1.04)}
-.fest__glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.8;animation:lanternGlow 4.6s ease-in-out infinite alternate;
-  background:
-    radial-gradient(ellipse 30% 26% at 18% 22%,rgba(255,196,96,.42),transparent 70%),
-    radial-gradient(ellipse 30% 26% at 82% 22%,rgba(255,196,96,.42),transparent 70%),
-    radial-gradient(ellipse 16% 22% at 50% 52%,rgba(255,150,90,.4),transparent 70%)}
-@keyframes lanternGlow{from{opacity:.55}to{opacity:.95}}
-.fest__scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(26,10,20,.2),rgba(20,10,30,.34) 45%,rgba(20,12,44,.46))}
-.fest__vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 80% at 50% 48%,transparent 50%,rgba(14,6,24,.6) 100%)}
+.fest__art{position:absolute;inset:0;background:url("../assets/fest/street-wide.webp") 50% 55%/cover no-repeat}
+@media (max-aspect-ratio:17/20){.fest__art{background-image:url("../assets/fest/street-tall.webp")}}
+.fest__scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(26,10,20,.1),rgba(20,10,30,.06) 45%,rgba(20,12,44,.22))}
+.fest__vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 80% at 50% 48%,transparent 58%,rgba(14,6,24,.42) 100%)}
 .fest__grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.16;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='220' height='220' filter='url(%23g)'/></svg>")}
 /* the seam masks — solid colour at each edge, fading into the art */
 .fest__stage::before,.fest__stage::after{content:'';position:absolute;left:0;right:0;z-index:2;pointer-events:none}
